@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>تحدي الصور</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;overflow:hidden;}
+body{
+  font-family:'Cairo',sans-serif;
+  background:#000000;  /* الخلفية سوداء كما طلبت */
+  display:flex;flex-direction:column;align-items:center;
+  direction:rtl;
+}
+/* Exact dot pattern - small white dots on black */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle,#333 1px,transparent 1px);
+  background-size:20px 20px;opacity:0.8;pointer-events:none;z-index:0;
+}
+.screen{display:none;width:100%;max-width:430px;height:100vh;flex-direction:column;align-items:center;position:relative;z-index:1;overflow-y:auto;overflow-x:hidden;}
+.screen.active{display:flex;}
+
+/* ===== HOME ===== */
+#homeScreen{justify-content:flex-start;padding:14px 20px 30px;background:#000000;} /* خلفية سوداء */
+.warn-row{width:100%;display:flex;justify-content:flex-end;margin-bottom:8px;}
+.warn-btn{width:46px;height:46px;border-radius:14px;background:#5BB8F8;border:none;font-size:20px;color:white;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #1976D2;display:flex;align-items:center;justify-content:center;}
+
+.logo-mascot-row{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:4px 0 36px;}
+/* Logo - sticker style with white outline */
+.logo-sticker{
+font-size:64px;font-weight:900;color:#111;line-height:0.9;
+text-shadow:
+-3px -3px 0 #fff, 3px -3px 0 #fff,-3px 3px 0 #fff,3px 3px 0 #fff,
+0 -4px 0 #fff,0 4px 0 #fff,-4px 0 0 #fff,4px 0 0 #fff,
+-3px -2px 0 #fff,3px -2px 0 #fff,-3px 2px 0 #fff,3px 2px 0 #fff,
+-2px -3px 0 #fff,2px -3px 0 #fff,-2px 3px 0 #fff,2px 3px 0 #fff;
+padding:4px;
+}
+/* Mascot */
+.mascot{position:relative;width:100px;height:118px;flex-shrink:0;}
+.mc-c1{position:absolute;bottom:18px;left:0;width:50px;height:60px;background:#E8523A;border-radius:11px;border:3px solid #222;z-index:1;transform:rotate(-15deg);}
+.mc-c2{position:absolute;bottom:18px;left:9px;width:50px;height:60px;background:#4CAF50;border-radius:11px;border:3px solid #222;z-index:2;transform:rotate(-5deg);}
+.mc-c3{position:absolute;bottom:18px;left:17px;width:50px;height:60px;background:#42A5F5;border-radius:11px;border:3px solid #222;z-index:3;transform:rotate(4deg);}
+.mc-body{position:absolute;top:0;left:12px;width:64px;height:64px;background:#F5C518;border-radius:13px;border:3px solid #222;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.mc-eyes{display:flex;gap:11px;margin-bottom:5px;}
+.mc-eye{width:10px;height:13px;border-radius:50%;background:#222;}
+.mc-mouth{width:24px;height:10px;border:3px solid #222;border-top:none;border-radius:0 0 16px 16px;}
+.mc-ar{position:absolute;top:26px;right:0;width:14px;height:5px;background:#222;border-radius:3px;transform:rotate(-20deg);z-index:6;}
+.mc-al{position:absolute;top:26px;left:0;width:14px;height:5px;background:#222;border-radius:3px;transform:rotate(20deg);z-index:6;}
+.mc-lr{position:absolute;bottom:10px;left:26px;width:6px;height:18px;background:#222;border-radius:3px;z-index:6;}
+.mc-ll{position:absolute;bottom:10px;left:40px;width:6px;height:18px;background:#222;border-radius:3px;z-index:6;}
+.mc-sr{position:absolute;bottom:2px;left:20px;width:17px;height:8px;background:#E8523A;border-radius:5px;border:2px solid #222;z-index:6;}
+.mc-sl{position:absolute;bottom:2px;left:34px;width:17px;height:8px;background:#E8523A;border-radius:5px;border:2px solid #222;z-index:6;}
+
+/* Buttons */
+.hbtn{width:100%;border:none;border-radius:16px;font-family:‘Cairo’,sans-serif;font-weight:900;cursor:pointer;padding:0;}
+.bi{display:flex;align-items:center;justify-content:center;gap:10px;padding:17px;border-radius:16px;color:white;font-size:21px;font-weight:900;transition:transform 0.08s;}
+.hbtn:active .bi{transform:translateY(5px);}
+.bg{background:#226B26;box-shadow:0 6px 0 #144818;}.bg .bi{background:#3DAB42;}
+.bg:active{box-shadow:0 1px 0 #144818;}
+.bgo{background:#7A5518;box-shadow:0 6px 0 #4E3608;}.bgo .bi{background:#C89A28;}
+.bgo:active{box-shadow:0 1px 0 #4E3608;}
+.bor{background:#882A10;box-shadow:0 6px 0 #561A06;}.bor .bi{background:#E05E38;}
+.bor:active{box-shadow:0 1px 0 #561A06;}
+.btn-row{display:flex;gap:12px;width:100%;}
+.home-bot{display:flex;gap:10px;width:100%;}
+.smbtn{flex:1;border:none;border-radius:14px;background:#B0A882;cursor:pointer;padding:0;box-shadow:0 4px 0 #807860;}
+.smbtn .si{background:#EDE5C8;border-radius:14px;padding:13px;font-size:22px;display:flex;align-items:center;justify-content:center;transition:transform 0.08s;color:#444;}
+.smbtn:active .si{transform:translateY(3px);}
+.smbtn:active{box-shadow:0 1px 0 #807860;}
+.gap{height:13px;width:100%;}
+
+/* ===== SHARED HEADER ===== */
+.hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;background:#000000;flex-shrink:0;position:sticky;top:0;z-index:10;color:white;}
+.hdr-title{font-size:19px;font-weight:900;color:#fff;}
+.back-btn{width:42px;height:42px;border-radius:12px;border:2.5px solid #C0B898;background:white;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#333;font-weight:700;box-shadow:0 3px 0 #A09878;}
+.back-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #A09878;}
+/* Logo stamp top-right */
+.logo-stamp{background:white;border:2.5px solid #111;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;color:#111;line-height:1.3;text-align:center;}
+.divider{width:100%;height:2px;background:#D4CB9E;flex-shrink:0;}
+
+/* ===== TEAM SETUP ===== */
+#teamScreen{justify-content:flex-start;}
+.team-body{width:100%;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;}
+.wcard{background:white;border-radius:18px;padding:17px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.07);}
+.wcard-lbl{font-size:17px;font-weight:700;color:#111;margin-bottom:10px;}
+.ninp{width:100%;padding:11px 14px;border-radius:12px;border:2px solid #DDD5B0;background:#FAF6E8;font-family:‘Cairo’,sans-serif;font-size:17px;font-weight:600;color:#111;outline:none;text-align:right;}
+.ninp:focus{border-color:#C89A28;}
+.crow{display:flex;align-items:center;justify-content:space-between;}
+.rctrl{display:flex;align-items:center;gap:14px;}
+.rbtn{width:34px;height:34px;border-radius:10px;background:#C89A28;border:none;font-size:20px;font-weight:900;color:white;cursor:pointer;box-shadow:0 3px 0 #8A6818;}
+.rbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8A6818;}
+.rnum{font-size:22px;font-weight:900;color:#111;min-width:28px;text-align:center;}
+
+/* ===== TEAM SELECT (who answers?) ===== */
+#teamPickScreen{justify-content:center;padding:20px;}
+.tp-card{background:white;border-radius:22px;padding:28px 22px;width:100%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.tp-q{font-size:20px;font-weight:900;color:#111;margin-bottom:22px;}
+.tp-btns{display:flex;flex-direction:column;gap:12px;}
+.tp-btn{width:100%;border:none;border-radius:14px;font-family:‘Cairo’,sans-serif;cursor:pointer;padding:0;}
+.tp-bi{padding:16px;border-radius:14px;color:white;font-size:20px;font-weight:800;transition:transform 0.08s;}
+.tp-btn:active .tp-bi{transform:translateY(4px);}
+.tp-r{background:#B01010;box-shadow:0 5px 0 #700808;}.tp-r .tp-bi{background:#E53535;}
+.tp-r:active{box-shadow:0 1px 0 #700808;}
+.tp-b{background:#1060B0;box-shadow:0 5px 0 #083A70;}.tp-b .tp-bi{background:#3585E5;}
+.tp-b:active{box-shadow:0 1px 0 #083A70;}
+
+/* ===== GAME ===== */
+#gameScreen{padding:0;justify-content:flex-start;}
+/* Team strip */
+.tstrip{width:100%;display:flex;background:white;flex-shrink:0;}
+.ttab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;border-bottom:3px solid transparent;}
+.ttab.on{border-bottom-color:#C89A28;background:#FEFBEE;}
+.tt-name{font-size:13px;font-weight:700;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;}
+.tt-score{font-size:24px;font-weight:900;color:#111;}
+.tt-turn{font-size:11px;color:#C89A28;font-weight:700;height:14px;}
+.tsep{width:1.5px;background:#EEE5C0;}
+
+.parea{width:100%;padding:14px 16px;display:flex;flex-direction:column;align-items:center;flex:1;}
+.pcard{width:100%;background:white;border-radius:22px;min-height:186px;display:flex;align-items:center;justify-content:center;gap:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);margin-bottom:22px;}
+.pemoji{font-size:84px;line-height:1;}
+.pplus{font-size:42px;font-weight:900;color:#111;}
+.pletter{font-size:80px;font-weight:900;color:#111;font-family:‘Cairo’,sans-serif;line-height:1;}
+
+/* Answer boxes - with dash inside like screenshot */
+.ans-row{display:flex;gap:8px;margin-bottom:14px;flex-direction:row-reverse;justify-content:center;flex-wrap:wrap;}
+.abox{
+width:54px;height:54px;border-radius:12px;
+border:2.5px solid #222;background:white;
+display:flex;align-items:center;justify-content:center;
+font-size:26px;font-weight:700;font-family:‘Cairo’,sans-serif;color:#111;
+transition:all 0.15s;position:relative;
+box-shadow:0 3px 0 #999;
+}
+/* dash inside empty box */
+.abox::after{content:'—';font-size:16px;color:#AAA;font-weight:400;}
+.abox.has-char::after{display:none;}
+.abox.has-char{border-color:#222;}
+.abox.revealed{background:#C89A28;color:white;border-color:#8A6818;}
+.abox.revealed::after{display:none;}
+.abox.correct{border-color:#4CAF50!important;background:#E8F5E9!important;color:#2E7D32!important;box-shadow:0 3px 0 #2E7D32!important;}
+.abox.correct::after{display:none;}
+.abox.wrong{border-color:#EF5350!important;background:#FFEBEE!important;box-shadow:0 3px 0 #C62828!important;animation:shake .32s;}
+.abox.wrong::after{display:none;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* hint FAB - exact style from screenshot: rounded square, cream bg */
+.hint-fab{
+position:absolute;bottom:14px;left:14px;
+width:56px;height:56px;border-radius:16px;
+background:#C89A28;border:none;font-size:26px;
+cursor:pointer;box-shadow:0 4px 0 #8A6818;
+display:flex;align-items:center;justify-content:center;
+z-index:20;
+}
+.hint-fab:active{transform:translateY(3px);box-shadow:0 1px 0 #8A6818;}
+
+/* Native keyboard input - hidden but functional */
+.kb-input{
+position:absolute;bottom:80px;left:0;right:0;
+opacity:0;height:1px;width:100%;
+font-size:16px; /* prevent zoom on iOS */
+}
+
+/* Tap-to-type area */
+.tap-area{
+width:100%;padding:10px 16px;
+display:flex;align-items:center;justify-content:center;
+cursor:pointer;
+color:#999;font-size:14px;font-weight:600;
+}
+
+/* ===== SETTINGS ===== */
+#settingsScreen{justify-content:flex-start;}
+.sbody{width:100%;padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;}
+.stitle{font-size:22px;font-weight:900;color:#fff;}
+.ssub{font-size:14px;color:#AAA;margin-top:2px;margin-bottom:10px;}
+.scard{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1.5px solid #F0E8D0;}
+.srow:last-child{border-bottom:none;}
+.srow-l{font-size:17px;font-weight:700;color:#111;display:flex;flex-direction:column;align-items:flex-end;}
+.srow-lsub{font-size:13px;color:#AAA;font-weight:400;}
+.srow-r{display:flex;align-items:center;gap:8px;}
+.tog{width:52px;height:30px;border-radius:15px;background:#C8C0A0;border:none;cursor:pointer;position:relative;transition:background 0.2s;padding:0;flex-shrink:0;}
+.tog.on{background:#4CAF50;}
+.tog::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 4px rgba(0,0,0,0.2);transition:right 0.2s,left 0.2s;}
+.tog.on::after{right:auto;left:3px;}
+.vwrap{padding:16px 18px;border-bottom:1.5px solid #F0E8D0;}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.vlbl{font-size:17px;font-weight:700;color:#111;text-align:right;}
+.vlbl2{font-size:12px;color:#AAA;font-weight:400;}
+.vpct{font-size:15px;font-weight:700;color:#8060C0;}
+.vsl{width:100%;height:8px;border-radius:4px;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;}
+.vsl::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#4CAF50;cursor:pointer;box-shadow:0 0 0 3px white,0 0 0 5px #4CAF50;}
+.icon-box{width:40px;height:40px;border-radius:10px;background:#C89A28;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logout-btn{width:100%;border:none;border-radius:16px;background:#8D1515;cursor:pointer;padding:0;box-shadow:0 5px 0 #600000;}
+.logout-bi{background:#D32F2F;border-radius:16px;padding:16px;color:white;font-size:19px;font-weight:700;font-family:‘Cairo’,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform 0.08s;}
+.logout-btn:active .logout-bi{transform:translateY(4px);}
+.logout-btn:active{box-shadow:0 1px 0 #600000;}
+
+/* ===== WIN ===== */
+#winScreen{justify-content:center;padding:30px 22px 40px;gap:14px;text-align:center;background:#000;}
+
+/* ===== OVERLAYS ===== */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;align-items:flex-end;justify-content:center;}
+.ov.on{display:flex;}
+.sheet{background:#EEE5C8;border-radius:28px 28px 0 0;padding:28px 22px 40px;width:100%;max-width:430px;text-align:center;animation:su .28s ease;}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.re{font-size:68px;margin-bottom:6px;}
+.rt{font-size:30px;font-weight:900;color:#111;margin-bottom:4px;}
+.ra{font-size:38px;font-weight:900;color:#4CAF50;margin:10px 0 6px;}
+.rtm{font-size:18px;font-weight:700;color:#C89A28;margin-bottom:4px;}
+.rp{font-size:16px;color:#AAA;margin-bottom:22px;}
+.sbtn{width:100%;border:none;border-radius:16px;cursor:pointer;padding:0;margin-bottom:10px;}
+.sbg{background:#226B26;box-shadow:0 5px 0 #144818;}.sbg .sbi{background:#3DAB42;}
+.sbg:active{box-shadow:0 1px 0 #144818;}
+.sbgo{background:#7A5518;box-shadow:0 5px 0 #4E3608;}.sbgo .sbi{background:#C89A28;}
+.sbgo:active{box-shadow:0 1px 0 #4E3608;}
+.sbi{border-radius:16px;padding:16px;color:white;font-size:20px;font-weight:700;font-family:‘Cairo’,sans-serif;transition:transform 0.08s;}
+.sbtn:active .sbi{transform:translateY(4px);}
+
+.cov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center;}
+.cov.on{display:flex;}
+.hcard{background:#EDE5C4;border-radius:20px;width:88%;max-width:350px;overflow:hidden;position:relative;}
+.hx{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:#C89A28;border:none;font-size:18px;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 0 #8A6818;}
+.hi{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid #DDD5A8;cursor:pointer;}
+.hi:last-child{border-bottom:none;}
+.hi:active{background:#E0D8A8;}
+.hi-r{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#111;}
+.hi-l{display:flex;align-items:center;gap:5px;color:#AAA;font-weight:700;font-size:14px;}
+.qcard{background:#EDE5C4;border-radius:22px;width:88%;max-width:320px;padding:26px 22px 22px;text-align:center;}
+.stbl{width:100%;background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.07);margin-bottom:8px;}
+.strow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #F0E8D0;}
+.strow:last-child{border-bottom:none;}
+.strow.win{background:#FEFBEE;}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);background:#222;color:white;padding:11px 26px;border-radius:30px;font-family:‘Cairo’,sans-serif;font-weight:700;font-size:15px;transition:transform 0.28s;z-index:999;white-space:nowrap;pointer-events:none;}
+.toast.on{transform:translateX(-50%) translateY(0);}
+</style>
+
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<input type="text" class="kb-input" id="kbInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+<!-- HOME -->
+
+<div class="screen active" id="homeScreen">
+  <div class="warn-row">
+    <button class="warn-btn">⚠</button>
+  </div>
+  <div class="logo-mascot-row">
+    <div class="logo-sticker">تحدي<br>الصور</div>
+    <div class="mascot">
+      <div class="mc-c1"></div><div class="mc-c2"></div><div class="mc-c3"></div>
+      <div class="mc-ar"></div><div class="mc-al"></div>
+      <div class="mc-body">
+        <div class="mc-eyes"><div class="mc-eye"></div><div class="mc-eye"></div></div>
+        <div class="mc-mouth"></div>
+      </div>
+      <div class="mc-lr"></div><div class="mc-ll"></div>
+      <div class="mc-sr"></div><div class="mc-sl"></div>
+    </div>
+  </div>
+  <div style="width:100%;display:flex;flex-direction:column;gap:13px;">
+    <div class="btn-row">
+      <button class="hbtn bg" style="flex:1;" onclick="showScreen('teamScreen')">
+        <div class="bi">👑 جماعي</div>
+      </button>
+      <button class="hbtn bgo" style="flex:1;" onclick="startSolo()">
+        <div class="bi">👤 فردي</div>
+      </button>
+    </div>
+    <button class="hbtn bor" onclick="showToast('قريباً!')">
+      <div class="bi">▶ تحدي اليوتيوب</div>
+    </button>
+    <div class="home-bot">
+      <button class="smbtn" onclick="showToast('معلومات')"><div class="si">ℹ️</div></button>
+      <button class="smbtn" onclick="showScreen('settingsScreen')"><div class="si">⚙️</div></button>
+      <button class="smbtn" onclick="showToast('قريباً!')"><div class="si">🔒</div></button>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM SETUP -->
+
+<div class="screen" id="teamScreen">
+  <div class="hdr">
+    <button class="back-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div class="hdr-title">إعداد الفرق</div>
+    <div class="logo-stamp">تحدي<br>الصور</div>
+  </div>
+  <div class="divider"></div>
+  <div class="team-body">
+    <div class="wcard">
+      <div class="wcard-lbl">🔴 رواد</div>
+      <input class="ninp" id="t1" value="رواد" maxlength="14">
+    </div>
+    <div class="wcard">
+      <div class="wcard-lbl">🔵 مالك</div>
+      <input class="ninp" id="t2" value="مالك" maxlength="14">
+    </div>
+    <div class="wcard">
+      <div class="wcard-lbl">🔵 احمد</div>
+      <input class="ninp" id="t3" value="احمد" maxlength="14">
+    </div>
+    <div class="wcard">
+      <div class="wcard-lbl">🔵 محسن</div>
+      <input class="ninp" id="t4" value="محسن" maxlength="14">
+    </div>
+    <div class="wcard">
+      <div class="crow">
+        <div style="font-size:17px;font-weight:700;color:#111;">عدد الجولات لكل فريق</div>
+        <div class="rctrl">
+          <button class="rbtn" onclick="chR(-1)">−</button>
+          <div class="rnum" id="rnum">5</div>
+          <button class="rbtn" onclick="chR(1)">+</button>
+        </div>
+      </div>
+    </div>
+    <button class="hbtn bg" onclick="startTeam()"><div class="bi">▶ ابدأ اللعبة</div></button>
+  </div>
+</div>
+
+<!-- TEAM PICK (who answers this round?) -->
+
+<div class="screen" id="teamPickScreen">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:20px;">
+    <div class="tp-card">
+      <div style="font-size:48px;margin-bottom:12px;">🎯</div>
+      <div class="tp-q">من يجاوب على هذا السؤال؟</div>
+      <div class="tp-btns">
+        <button class="tp-btn tp-r" onclick="pickTeam(0)">
+          <div class="tp-bi" id="tpBtn0">🔴 رواد</div>
+        </button>
+        <button class="tp-btn tp-b" onclick="pickTeam(1)">
+          <div class="tp-bi" id="tpBtn1">🔵 مالك</div>
+        </button>
+        <button class="tp-btn tp-b" onclick="pickTeam(2)">
+          <div class="tp-bi" id="tpBtn2">🔵 احمد</div>
+        </button>
+        <button class="tp-btn tp-b" onclick="pickTeam(3)">
+          <div class="tp-bi" id="tpBtn3">🔵 محسن</div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+
+<div class="screen" id="gameScreen">
+  <div class="hdr">
+    <button class="back-btn" onclick="openQuit()">‹</button>
+    <div class="hdr-title" id="stageLabel">المرحلة #1</div>
+    <div class="logo-stamp">تحدي<br>الصور</div>
+  </div>
+  <div class="divider"></div>
+  <div class="tstrip" id="tstrip" style="display:none;">
+    <div class="ttab on" id="tb0">
+      <div class="tt-name" id="tb0n">رواد</div>
+      <div class="tt-score" id="tb0s">0</div>
+      <div class="tt-turn" id="tb0t">دورك ◀</div>
+    </div>
+    <div class="tsep"></div>
+    <div class="ttab" id="tb1">
+      <div class="tt-name" id="tb1n">مالك</div>
+      <div class="tt-score" id="tb1s">0</div>
+      <div class="tt-turn" id="tb1t"></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="ttab" id="tb2">
+      <div class="tt-name" id="tb2n">احمد</div>
+      <div class="tt-score" id="tb2s">0</div>
+      <div class="tt-turn" id="tb2t"></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="ttab" id="tb3">
+      <div class="tt-name" id="tb3n">محسن</div>
+      <div class="tt-score" id="tb3s">0</div>
+      <div class="tt-turn" id="tb3t"></div>
+    </div>
+  </div>
+  <div class="parea">
+    <div class="pcard">
+      <div class="pemoji" id="pImg">🧪</div>
+      <div class="pplus">+</div>
+      <div class="pletter" id="pLtr">ر</div>
+    </div>
+    <div class="ans-row" id="ansRow"></div>
+    <div style="color:#BBB;font-size:12px;font-weight:600;padding:4px;">b22.games</div>
+  </div>
+  <!-- Hint FAB -->
+  <div style="position:relative;width:100%;flex-shrink:0;height:70px;">
+    <button class="hint-fab" onclick="openHint()">💡</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+
+<div class="screen" id="settingsScreen">
+  <div class="hdr">
+    <button class="back-btn" onclick="showScreen('homeScreen')">‹</button>
+    <div class="hdr-title">الإعدادات</div>
+    <div class="logo-stamp">تحدي<br>الصور</div>
+  </div>
+  <div class="divider"></div>
+  <div class="sbody">
+    <div>
+      <div class="stitle">التفضيلات</div>
+      <div class="ssub">قم بتخصيص تجربة اللعب الخاصة بك</div>
+      <div class="scard">
+        <div class="srow">
+          <div class="srow-r"><span style="font-size:20px;">🔊</span></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="srow-l"><span>الصوت</span><span class="srow-lsub" id="sndLbl">مفعل</span></div>
+            <button class="tog on" id="sndTgl" onclick="togS('snd')"></button>
+          </div>
+        </div>
+        <div class="vwrap">
+          <div class="vtop">
+            <div style="display:flex;align-items:center;gap:8px;"><div class="icon-box">🔊</div></div>
+            <div style="text-align:right;">
+              <div class="vlbl">مستوى الصوت</div>
+              <div class="vlbl2">اضبط مستوى مؤثرات اللعبة</div>
+              <div class="vpct" id="volPct">70%</div>
+            </div>
+          </div>
+          <input type="range" class="vsl" id="volSl" min="0" max="100" value="70" oninput="updVol(this.value)">
+        </div>
+        <
